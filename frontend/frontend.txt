@@ -1,0 +1,33 @@
+# Frontend Rules
+
+Always use:
+
+Next.js App Router
+
+Tailwind CSS
+
+shadcn/ui
+
+React Hook Form
+
+Zod
+
+TanStack Query
+
+Never use:
+
+Redux
+
+Material UI
+
+Bootstrap
+
+jQuery
+
+Pages Router
+
+Components should remain reusable and small.
+
+Use Server Components where appropriate.
+
+Client Components only when necessary.
