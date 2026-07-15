@@ -1,0 +1,19 @@
+One architectural decision I'd like us to make now
+
+Before writing the authentication module, I'd like us to agree on one pattern that we'll use throughout the backend.
+
+For each feature (e.g., auth, users, achievements), I recommend this folder structure:
+
+auth/
+├── dto/
+├── entities/
+├── guards/
+├── strategies/
+├── decorators/
+├── auth.controller.ts
+├── auth.service.ts
+├── auth.module.ts
+
+and similarly for users, achievements, and the other features.
+
+This keeps related code together and follows NestJS conventions without overcomplicating the project. As we add functionality, you'll always know where a new file belongs, which makes the codebase much easier to navigate.

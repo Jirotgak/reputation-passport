@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AchievementStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+
+  users       User[]
+
+  createdAt   DateTime @default(now())
+
+  @@map("roles")
+}
+
+model User {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  username        String   @unique
+  fullName        String
+  passwordHash    String
+
+  emailVerified   Boolean  @default(false)
+
+  bio             String?
+  country         String?
+  avatar          String?
+
+  roleId          String
+  role            Role @relation(fields: [roleId], references: [id])
+
+  achievements    Achievement[]
+  refreshTokens   RefreshToken[]
+  verifications Verification[] @relation("Verifier")
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  isActive        Boolean @default(true)
+
+  @@map("users")
+}
+
+model Achievement {
+  id          String              @id @default(uuid())
+  title       String
+  description String
+  category    String
+  institution String
+
+  achievedAt  DateTime
+
+  status      AchievementStatus   @default(PENDING)
+
+  userId      String
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  documents     Document[]
+  verifications Verification[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("achievements")
+}
+
+model RefreshToken {
+  id         String   @id @default(uuid())
+  token      String   @unique
+  expiresAt  DateTime
+
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime @default(now())
+
+  @@map("refresh_tokens")
+}
+
+model Document {
+  id            String   @id @default(uuid())
+
+  filename      String
+  storagePath   String
+  mimeType      String
+  size          Int
+
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  uploadedAt    DateTime @default(now())
+
+  @@map("documents")
+}
+
+model Verification {
+  id            String              @id @default(uuid())
+
+  status        VerificationStatus  @default(PENDING)
+  comment       String?
+
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  verifiedById  String?
+  verifiedBy    User? @relation("Verifier", fields: [verifiedById], references: [id])
+
+  verifiedAt    DateTime?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("verifications")
+}
